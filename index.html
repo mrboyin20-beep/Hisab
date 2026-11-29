@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B1437">
+<title>Hisab Kitab</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-firestore-compat.min.js"></script>
+<style>
+:root{--bg:#F3F5FC;--card:#fff;--ink:#0E1636;--mute:#6C7794;--get:#0FA974;--give:#E5484D;--sun:#FFC038;--vio:#5B3DF5;--line:#E3E8F4;--r:22px;--sh:0 8px 24px rgba(30,40,100,.08);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0A1023;--card:#131C38;--ink:#EEF2FF;--mute:#95A1C4;--line:#232E52;--sh:0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font:500 16px/1.45 Hind,sans-serif;background:#0B1437;color:var(--ink);display:flex;justify-content:center}
+h1,h2,h3,.dsp{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.025em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#app{width:100%;max-width:480px;height:100%;position:relative;overflow:hidden;background:var(--bg)}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;padding-top:env(safe-area-inset-top)}
+.scr.on{display:flex}
+#home,#person{background:radial-gradient(70% 28% at 100% 0,rgba(91,61,245,.14),transparent 70%),radial-gradient(60% 24% at 0 12%,rgba(15,169,116,.12),transparent 70%),var(--bg)}
+/* splash + welcome */
+#splash,#welcome{background:radial-gradient(120% 55% at 85% 0,#5B3DF5 0,transparent 62%),radial-gradient(80% 45% at 0 40%,rgba(15,169,116,.45),transparent 65%),#0B1437;color:#fff}
+#splash{align-items:center;justify-content:center;gap:18px;text-align:center}
+.coin{width:104px;height:104px;border-radius:50%;background:conic-gradient(from 200deg,#FFD66B,#FFB020,#FFE8A3,#FFB020,#FFD66B);color:#0B1437;display:grid;place-items:center;font:800 56px 'Bricolage Grotesque';box-shadow:0 0 0 12px rgba(255,192,56,.16),0 0 70px rgba(255,192,56,.55);animation:flip 1.2s cubic-bezier(.3,.7,.2,1) both}
+@keyframes flip{0%{transform:rotateY(-540deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+#splash h1{font-size:42px;animation:rise .6s .7s both}#splash p{color:#B9C3E6;animation:rise .6s .9s both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.hero{padding:34px 22px 8px}
+.hero h1{font-size:38px;line-height:1.05}
+.mock{margin-top:26px;display:grid;gap:10px}
+.mock .row{display:flex;justify-content:space-between;align-items:center;font-weight:600;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.mock .row:nth-child(1){transform:rotate(-2deg)}.mock .row:nth-child(2){transform:rotate(1.5deg) translateX(10px)}.mock .row:nth-child(3){transform:rotate(-1deg)}
+.mock .pos{color:#5BF0B0}.mock .neg{color:#FF9AA0}
+.panel{margin-top:auto;background:var(--bg);color:var(--ink);border-radius:32px 32px 0 0;padding:28px 22px calc(26px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px rgba(0,0,0,.3)}
+.panel h2{font-size:27px;line-height:1.12}.panel p{color:var(--mute);margin:8px 0 20px}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;font-weight:600;font-size:17px;box-shadow:var(--sh)}
+/* home */
+.top{padding:20px 20px 6px;display:flex;justify-content:space-between;align-items:center}
+.top h2{font-size:28px}.top small{color:var(--mute);display:block}
+.ic{width:44px;height:44px;border-radius:15px;background:var(--card);display:grid;place-items:center;font-size:20px;box-shadow:var(--sh)}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 20px}
+.s{border-radius:26px;padding:18px 16px;color:#fff;position:relative;overflow:hidden;box-shadow:0 14px 28px rgba(0,0,0,.14)}
+.s::after{content:'₹';position:absolute;right:-6px;bottom:-26px;font:800 96px 'Bricolage Grotesque';opacity:.16}
+.s b{display:block;font:800 29px 'Bricolage Grotesque';margin-top:4px}.s span{font-size:14px;opacity:.92}
+.s.g{background:linear-gradient(145deg,#19D69A,#0A7F57)}.s.d{background:linear-gradient(145deg,#FF7A7A,#D6336C)}
+.tabs{display:flex;gap:8px;padding:10px 20px;overflow-x:auto;scrollbar-width:none}
+.tab{padding:9px 18px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.tab.on{background:linear-gradient(135deg,var(--vio),#8A6CFF);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(91,61,245,.4)}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:13px 15px}
+.search{padding:4px 20px 10px}
+.list{padding:4px 20px 120px;display:grid;gap:12px}
+.p{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:var(--r);padding:14px;text-align:left;width:100%;box-shadow:var(--sh)}
+.av{width:50px;height:50px;border-radius:17px;display:grid;place-items:center;font:800 22px 'Bricolage Grotesque';color:#fff;flex:none}
+.c-dost{background:linear-gradient(135deg,#7C5CFF,#B08CFF)}.c-family{background:linear-gradient(135deg,#FF7A5C,#FFB27A)}.c-rishtedar{background:linear-gradient(135deg,#1C8BA8,#4FD1C5)}
+.p .n{flex:1;min-width:0}.p .n b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}.p .n small{color:var(--mute)}
+.amt{font:800 19px 'Bricolage Grotesque';text-align:right}.amt small{display:block;font:500 12px Hind;color:var(--mute)}
+.pos{color:var(--get)}.neg{color:var(--give)}.zero{color:var(--mute)}
+.fab{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));background:linear-gradient(135deg,#FFD25E,#FFAA1D);color:#0E1636;font-weight:700;border-radius:99px;padding:16px 28px;box-shadow:0 14px 30px rgba(255,170,29,.55);white-space:nowrap}
+.fab:active{transform:translateX(-50%) scale(.96)}
+.empty{text-align:center;color:var(--mute);padding:44px 20px;background:var(--card);border-radius:var(--r);border:1.5px dashed var(--line)}
+/* person */
+.bar{display:flex;align-items:center;gap:8px;padding:14px 16px}
+.bal{margin:4px 20px;border-radius:28px;padding:22px;background:var(--card);box-shadow:var(--sh)}
+.bal:has(.pos){background:linear-gradient(145deg,#13C48D,#0A6E4E);color:#fff}
+.bal:has(.neg){background:linear-gradient(145deg,#FF6B6B,#B7285F);color:#fff}
+.bal:has(.pos) .pos,.bal:has(.neg) .neg{color:#fff}
+.bal:has(.pos) small,.bal:has(.neg) small,.bal:has(.pos) .meta,.bal:has(.neg) .meta{color:rgba(255,255,255,.85)!important}
+.bal h3{font-size:44px;line-height:1.05;margin-top:2px}.bal .meta{color:var(--mute);font-size:14px;margin-top:6px}
+.btns{display:grid;gap:10px;padding:14px 20px}
+.btn{border-radius:18px;padding:15px;font-weight:700;text-align:center}
+.wa{background:#25D366;color:#06351A;box-shadow:0 10px 22px rgba(37,211,102,.4)}.alt{background:var(--card);border:1.5px solid var(--line)}
+.tx{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:13px 15px;box-shadow:var(--sh)}
+.tx .d{flex:1;min-width:0}.tx small{color:var(--mute)}.tx button{color:var(--mute);padding:6px}
+/* sheet */
+#sheet{position:absolute;inset:0;background:rgba(8,12,30,.6);backdrop-filter:blur(3px);display:none;align-items:flex-end;z-index:9}
+#sheet.on{display:flex}
+.box{width:100%;max-height:92%;overflow:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:26px 20px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px;animation:up .3s cubic-bezier(.2,.8,.2,1) both;position:relative}
+.box::before{content:'';position:absolute;top:10px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:var(--line)}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.box h3{font-size:24px}label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button{padding:13px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+.seg button.on[data-t=diya]{background:var(--get);color:#fff;border-color:var(--get)}.seg button.on[data-t=liya]{background:var(--give);color:#fff;border-color:var(--give)}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cats button{padding:11px 4px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font-weight:600}.cats button.on{background:var(--vio);color:#fff;border-color:var(--vio)}
+textarea{min-height:230px;line-height:1.5}
+.toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:99px;z-index:20;font-size:15px;box-shadow:var(--sh)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="splash" class="scr on">
+    <div class="coin">₹</div>
+    <h1>Hisab Kitab</h1>
+    <p>Kisne kitna diya, kisne kitna liya</p>
+  </section>
+
+  <section id="welcome" class="scr">
+    <div class="hero">
+      <h1 class="dsp">Ab koi udhaari<br>bhoolegi nahi.</h1>
+      <div class="mock" aria-hidden="true">
+        <div class="row"><span>Rahul (dost)</span><span class="pos">+ ₹1,500</span></div>
+        <div class="row"><span>Mama ji (family)</span><span class="neg">− ₹2,000</span></div>
+        <div class="row"><span>Sunita bua (rishtedar)</span><span class="pos">+ ₹800</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Har kisi ka hisab, ek jagah</h2>
+      <p>Google se login karo. Aapka data aapke account mein safe rahega.</p>
+      <button class="gbtn" onclick="login()">
+        <svg width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+        Google se login karo
+      </button>
+    </div>
+  </section>
+
+  <section id="home" class="scr">
+    <div class="top"><div><small id="hi"></small><h2>Aapka hisab</h2></div><button class="ic" onclick="logout()" aria-label="Logout">⎋</button></div>
+    <div class="sum"><div class="s g"><span>Aapko milna hai</span><b id="tg">₹0</b></div><div class="s d"><span>Aapko dena hai</span><b id="td">₹0</b></div></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="search"><input id="q" placeholder="Naam ya rishta khojo" oninput="S.q=this.value;list()"></div>
+    <div class="list" id="list"></div>
+    <button class="fab" onclick="addPerson()">＋ Naya vyakti jodo</button>
+  </section>
+
+  <section id="person" class="scr"></section>
+  <div id="sheet" onclick="if(event.target===this)closeSheet()"><div class="box" id="box"></div></div>
+</div>
+
+<script>
+/* ---- Firebase: apni config yahan daalo (Firebase Console > Project settings > Web app) ---- */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBrp094UwyRERt6JhYg0TJeOpbDM_6skDg",
+  authDomain: "ultra-chat-app-c690d.firebaseapp.com",
+  projectId: "ultra-chat-app-c690d",
+  storageBucket: "ultra-chat-app-c690d.firebasestorage.app",
+  messagingSenderId: "662870367782",
+  appId: "1:662870367782:web:0cec70407c8319671650e7"
+};
+const COL = 'hisabkitab_users'; // alag collection, taaki chat app ke data se na takraye
+const FB = !!FIREBASE_CONFIG.apiKey && typeof firebase !== 'undefined';
+let auth, db, unsub;
+if (FB) { firebase.initializeApp(FIREBASE_CONFIG); auth = firebase.auth(); db = firebase.firestore(); }
+
+const S = { user:null, people:[], tab:'sab', q:'', pid:null };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Math.abs(n).toLocaleString('en-IN');
+const uid = () => Math.random().toString(36).slice(2, 10);
+const CAT = { dost:'Dost', family:'Family', rishtedar:'Rishtedar' };
+const show = id => { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); };
+function toast(t){ const e=document.createElement('div'); e.className='toast'; e.textContent=t; $('app').append(e); setTimeout(()=>e.remove(),2200); }
+
+/* ---- data layer ---- */
+function save(){
+  if (FB) db.collection(COL).doc(S.user.uid).set({ people:S.people }).catch(e => toast('Save nahi hua: ' + e.code));
+  else localStorage.setItem('hk_people', JSON.stringify(S.people));
+}
+function enter(u){
+  S.user = u; $('hi').textContent = 'Namaste, ' + (u.displayName || 'dost').split(' ')[0];
+  if (FB) { unsub && unsub(); unsub = db.collection(COL).doc(u.uid).onSnapshot(d => { S.people = (d.data() || {}).people || []; render(); }, e => toast('Data nahi aa paya: ' + e.code)); }
+  else { try { S.people = JSON.parse(localStorage.getItem('hk_people')) || []; } catch(e){ S.people = []; } render(); }
+  show('home');
+}
+function login(){
+  if (FB) { const gp = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(gp).catch(e => {
+      if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') auth.signInWithRedirect(gp);
+      else if (e.code !== 'auth/popup-closed-by-user') toast('Login nahi hua: ' + e.code);
+    }); }
+  else { const u = { uid:'demo', displayName:'Dost' }; localStorage.setItem('hk_user', JSON.stringify(u)); enter(u); }
+}
+function logout(){ if (FB) auth.signOut(); else localStorage.removeItem('hk_user'); unsub && unsub(); show('welcome'); }
+
+/* ---- calculations ---- */
+function tot(p){ let g=0,t=0; p.txns.forEach(x => x.type==='diya' ? g+=x.amt : t+=x.amt); return { g, t, bal:g-t }; }
+function balText(b){ return b>0 ? ['pos','Unse milna hai'] : b<0 ? ['neg','Unko dena hai'] : ['zero','Hisab barabar']; }
+
+/* ---- home ---- */
+function render(){ list(); if (S.pid && S.people.find(p=>p.id===S.pid)) openPerson(S.pid, true); }
+function list(){
+  let g=0,d=0; S.people.forEach(p => { const b=tot(p).bal; b>0 ? g+=b : d-=b; });
+  $('tg').textContent = inr(g); $('td').textContent = inr(d);
+  $('tabs').innerHTML = ['sab','dost','family','rishtedar'].map(k => `<button class="tab ${S.tab===k?'on':''}" onclick="S.tab='${k}';list()">${k==='sab'?'Sab':CAT[k]}</button>`).join('');
+  const q = S.q.toLowerCase();
+  const rows = S.people.filter(p => (S.tab==='sab'||p.cat===S.tab) && (p.name+' '+p.relation).toLowerCase().includes(q));
+  $('list').innerHTML = rows.length ? rows.map(p => { const b=tot(p).bal, [c,l]=balText(b);
+    return `<button class="p" onclick="openPerson('${p.id}')"><div class="av c-${p.cat}">${esc(p.name[0]||'?').toUpperCase()}</div><div class="n"><b>${esc(p.name)}</b><small>${esc(p.relation||CAT[p.cat])}</small></div><div class="amt ${c}">${b?inr(b):'—'}<small>${l}</small></div></button>`; }).join('')
+    : `<div class="empty">${S.people.length?'Koi match nahi mila.':'Abhi koi hisab nahi hai.<br>“Naya vyakti” dabake pehla naam jodo.'}</div>`;
+}
+
+/* ---- sheet helpers ---- */
+function openSheet(h){ $('box').innerHTML = h; $('sheet').classList.add('on'); }
+function closeSheet(){ $('sheet').classList.remove('on'); }
+
+/* ---- add person ---- */
+let newCat = 'dost';
+function addPerson(){
+  newCat = 'dost';
+  openSheet(`<h3>Naya vyakti</h3>
+  <div class="cats" id="cats">${Object.keys(CAT).map(k=>`<button data-k="${k}" class="${k===newCat?'on':''}" onclick="pickCat('${k}')">${CAT[k]}</button>`).join('')}</div>
+  <label>Naam<input id="f-n" placeholder="Jaise: Rahul"></label>
+  <label>Rishta (kya lagta hai)<input id="f-r" placeholder="Jaise: Bachpan ka dost, Mama ji"></label>
+  <label>WhatsApp number<input id="f-p" inputmode="tel" placeholder="10 digit number"></label>
+  <label>Pata (address)<input id="f-a" placeholder="Gaon / mohalla / sheher"></label>
+  <button class="btn wa" style="background:var(--ink);color:var(--bg)" onclick="savePerson()">Vyakti save karo</button>`);
+}
+function pickCat(k){ newCat=k; document.querySelectorAll('#cats button').forEach(b=>b.classList.toggle('on',b.dataset.k===k)); }
+function savePerson(){
+  const name=$('f-n').value.trim(); if(!name) return toast('Naam likhna zaroori hai');
+  S.people.unshift({ id:uid(), name, cat:newCat, relation:$('f-r').value.trim(), phone:$('f-p').value.trim(), address:$('f-a').value.trim(), txns:[] });
+  save(); if(!FB) list(); closeSheet(); toast('Vyakti jud gaya');
+}
+
+/* ---- person screen ---- */
+function openPerson(id, silent){
+  S.pid = id; const p = S.people.find(x => x.id===id); if(!p) return;
+  const T = tot(p), [c,l] = balText(T.bal);
+  $('person').innerHTML = `
+  <div class="bar"><button class="ic" onclick="S.pid=null;show('home')" aria-label="Wapas">←</button><div style="flex:1"></div><button class="ic" onclick="delPerson('${id}')" aria-label="Vyakti hatao">🗑</button></div>
+  <div class="bal"><div style="display:flex;gap:12px;align-items:center"><div class="av c-${p.cat}">${esc(p.name[0]).toUpperCase()}</div><div><h2 style="font-size:22px">${esc(p.name)}</h2><small style="color:var(--mute)">${esc(p.relation||CAT[p.cat])}${p.address?' · '+esc(p.address):''}</small></div></div>
+    <div class="meta" style="margin-top:16px">${l}</div><h3 class="${c}">${T.bal?inr(T.bal):'₹0'}</h3>
+    <div class="meta">Aapne diye ${inr(T.g)} · Aapne liye ${inr(T.t)}${p.phone?'<br>WhatsApp: '+esc(p.phone):''}</div></div>
+  <div class="btns"><button class="btn wa" onclick="preview('${id}')">WhatsApp pe hisab bhejo</button><button class="btn alt" onclick="addTx('${id}')">+ Nayi entry</button></div>
+  <div class="list" style="padding-top:0">${p.txns.length ? p.txns.slice().reverse().map(x => `<div class="tx"><div class="d"><b>${esc(x.reason||'Bina wajah')}</b><br><small>${x.date} · ${x.type==='diya'?'Maine diya':'Maine liya'}</small></div><b class="${x.type==='diya'?'pos':'neg'}">${x.type==='diya'?'+':'−'}${inr(x.amt)}</b><button onclick="delTx('${id}','${x.id}')" aria-label="Entry hatao">✕</button></div>`).join('') : '<div class="empty">Abhi koi entry nahi. “Nayi entry” se shuru karo.</div>'}</div>`;
+  show('person');
+}
+function delPerson(id){ if(!confirm('Is vyakti ka poora hisab hata dein?')) return; S.people=S.people.filter(p=>p.id!==id); S.pid=null; save(); if(!FB) list(); show('home'); }
+function delTx(pid,tid){ const p=S.people.find(x=>x.id===pid); p.txns=p.txns.filter(x=>x.id!==tid); save(); openPerson(pid); list(); }
+
+let txType='diya';
+function addTx(pid){
+  txType='diya';
+  openSheet(`<h3>Nayi entry</h3>
+  <div class="seg" id="seg"><button data-t="diya" class="on" onclick="pickT('diya')">Maine diya</button><button data-t="liya" onclick="pickT('liya')">Maine liya</button></div>
+  <label>Rakam (₹)<input id="t-a" type="number" inputmode="numeric" min="1" placeholder="500"></label>
+  <label>Kis liye<input id="t-r" placeholder="Jaise: Bike ka petrol, shaadi ka kharcha"></label>
+  <label>Tareekh<input id="t-d" type="date" value="${new Date().toISOString().slice(0,10)}"></label>
+  <button class="btn" style="background:var(--ink);color:var(--bg)" onclick="saveTx('${pid}')">Entry save karo</button>`);
+}
+function pickT(t){ txType=t; document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); }
+function saveTx(pid){
+  const amt=+$('t-a').value; if(!(amt>0)) return toast('Sahi rakam likho');
+  S.people.find(p=>p.id===pid).txns.push({ id:uid(), type:txType, amt, reason:$('t-r').value.trim(), date:$('t-d').value });
+  save(); closeSheet(); openPerson(pid); list(); toast('Entry jud gayi');
+}
+
+/* ---- WhatsApp message (dost = funny, family = pyaar se, rishtedar = adab se) ---- */
+function buildMsg(p){
+  const { g, t, bal } = tot(p), n = p.name;
+  const lines = p.txns.map(x => `• ${x.date} – ${x.reason||'Bina wajah'}: ${inr(x.amt)} (${x.type==='diya'?'maine diye':'maine liye'})`).join('\n');
+  const body = `${lines}\n\nMaine diye: ${inr(g)}\nMaine liye: ${inr(t)}\n`;
+  const M = {
+    dost: {
+      pos: `Oye ${n}! 😎\nTeri udhaari ki bahi-khata update aa gayi hai:\n\n${body}\n💸 Tere upar baaki: ${inr(bal)}\n\nBhai ab ATM ban ja mera, warna agli chai tere naam pe likh dunga! ☕😂`,
+      neg: `Oye ${n}! 😅\nChal apna hisab dekh le:\n\n${body}\n💸 Mujhe tera dena hai: ${inr(bal)}\n\nTension mat le, bhoolunga nahi… bas thoda salary ko aane de! 🤞😜`,
+      zero: `Oye ${n}! 🎉\nApna hisab-kitab ekdum barabar hai:\n\n${body}\nNa teri taraf kuch, na meri. Chal party bana, ab dosti pe focus! 🥳`
+    },
+    family: {
+      pos: `Pranam ${n} ji 🙏\nAapse hisab share kar raha hu, dekh lijiye:\n\n${body}\nAbhi ${inr(bal)} baaki hai. Jab aaraam se ho jaye, bata dijiyega. Dhanyavad 😊`,
+      neg: `Pranam ${n} ji 🙏\nMera hisab aapke saath yeh hai:\n\n${body}\nMujhe aapko ${inr(bal)} dena hai. Jaldi hi lauta dunga. Aapki madad ke liye bahut dhanyavad ❤️`,
+      zero: `Pranam ${n} ji 🙏\nHamara hisab poora barabar hai:\n\n${body}\nSab clear hai. Aapka saath aise hi bana rahe ❤️`
+    },
+    rishtedar: {
+      pos: `Namaste ${n} ji 🙏\nAapse hamare lena-dena ka hisab saajha kar raha hu:\n\n${body}\nShesh rashi: ${inr(bal)}. Suvidha anusar vyavastha kar dijiyega. Dhanyavad.`,
+      neg: `Namaste ${n} ji 🙏\nHamare lena-dena ka hisab is prakar hai:\n\n${body}\nMujhe aapko ${inr(bal)} dena shesh hai. Main shighra vyavastha kar dunga. Dhanyavad.`,
+      zero: `Namaste ${n} ji 🙏\nHamara lena-dena poora barabar hai:\n\n${body}\nKoi rashi shesh nahi hai. Dhanyavad.`
+    }
+  };
+  return M[p.cat][bal>0?'pos':bal<0?'neg':'zero'];
+}
+function preview(pid){
+  const p = S.people.find(x=>x.id===pid);
+  if (!p.txns.length) return toast('Pehle koi entry jodo');
+  openSheet(`<h3>Message dekho aur badlo</h3><textarea id="msg">${esc(buildMsg(p))}</textarea>
+  <button class="btn wa" onclick="sendWA('${pid}')">WhatsApp kholo</button>`);
+}
+function sendWA(pid){
+  const p = S.people.find(x=>x.id===pid); let ph = (p.phone||'').replace(/\D/g,'');
+  if (ph.length===10) ph = '91'+ph; if (!ph) return toast('Pehle WhatsApp number jodo');
+  window.open(`https://wa.me/${ph}?text=${encodeURIComponent($('msg').value)}`, '_blank');
+}
+
+/* ---- boot ---- */
+setTimeout(() => {
+  if (FB) auth.onAuthStateChanged(u => u ? enter(u) : show('welcome'));
+  else { let u = null; try { u = JSON.parse(localStorage.getItem('hk_user')); } catch(e){} u ? enter(u) : show('welcome'); }
+}, 2200);
+</script>
+</body>
+</html>
