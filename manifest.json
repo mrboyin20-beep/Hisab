@@ -1,0 +1,30 @@
+{
+  "id": "/Hisab/",
+  "name": "Circle Hisab",
+  "short_name": "Circle Hisab",
+  "description": "Aapka personal hisab-kitab app",
+  "start_url": "/Hisab/",
+  "scope": "/Hisab/",
+  "display": "standalone",
+  "display_override": [
+    "standalone"
+  ],
+  "orientation": "portrait",
+  "background_color": "#0B1437",
+  "theme_color": "#0B1437",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
